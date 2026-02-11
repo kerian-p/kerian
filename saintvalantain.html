@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cœur Responsive & Musique</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* TEXTE */
+.text {
+    color: pink;
+    font-size: clamp(20px, 5vw, 40px);
+    font-family: Arial, sans-serif;
+    margin-bottom: 6vh;
+    text-shadow: 0 0 10px red;
+    text-align: center;
+}
+
+/* BOUTON MUSIQUE */
+#musicBtn {
+    margin-top: 4vh;
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 20px;
+    background: rgb(211, 19, 163);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 0 10px red;
+}
+
+/* COEUR */
+.heart {
+    position: relative;
+    width: 15vw;
+    height: 15vw;
+    max-width: 140px;
+    max-height: 140px;
+    min-width: 80px;
+    min-height: 80px;
+    background: red;
+    transform: rotate(-45deg);
+    animation: beat 1s infinite;
+    box-shadow: 0 0 20px red;
+    z-index: 2;
+}
+
+.heart::before,
+.heart::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: red;
+    border-radius: 50%;
+}
+
+.heart::before {
+    top: -50%;
+    left: 0;
+}
+
+.heart::after {
+    left: 50%;
+    top: 0;
+}
+
+@keyframes beat {
+    0% { transform: scale(1) rotate(-45deg); }
+    50% { transform: scale(1.2) rotate(-45deg); }
+    100% { transform: scale(1) rotate(-45deg); }
+}
+
+/* PARTICULES */
+.particle {
+    position: absolute;
+    width: 1.2vw;
+    height: 1.2vw;
+    max-width: 6px;
+    max-height: 6px;
+    background: pink;
+    border-radius: 50%;
+    box-shadow: 0 0 10px red;
+    animation: explode 2s linear forwards;
+}
+
+@keyframes explode {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(var(--x), var(--y)) scale(0);
+        opacity: 0;
+    }
+}
+
+.emoji {
+    position: absolute;
+    font-size: clamp(20px, 5vw, 40px);
+    animation: emojiFloat 3s ease-out forwards;
+    pointer-events: none;
+}
+
+@keyframes emojiFloat {
+    0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.5);
+    }
+    20% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-100px) scale(1.2);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="text" id="text"></div>
+<div class="heart"></div>
+
+<button id="musicBtn">▶ Lancer la musique</button>
+
+
+<!-- MUSIQUE -->
+<audio id="bgMusic" loop>
+    <!-- CHANGE ICI LE NOM DE LA MUSIQUE -->
+    <source src="Tell me one lie -Ronis Goliath.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// TEXTE LETTRE PAR LETTRE
+const message = "❤️ Mon cœur bat pour toi ❤️";
+let index = 0;
+
+function typeText() {
+    if (index < message.length) {
+        document.getElementById("text").textContent += message.charAt(index);
+        index++;
+        setTimeout(typeText, 100);
+    }
+}
+typeText();
+
+// MUSIQUE
+const music = document.getElementById("bgMusic");
+const btn = document.getElementById("musicBtn");
+
+btn.addEventListener("click", () => {
+    music.play();
+    btn.textContent = "⏸ Musique en cours...";
+});
+
+// FEUX D'ARTIFICE
+function createExplosion() {
+    const centerX = Math.random() * window.innerWidth;
+    const centerY = Math.random() * window.innerHeight;
+    const particleCount = Math.floor(window.innerWidth / 30);
+
+    for (let i = 0; i < particleCount; i++) {
+        const p = document.createElement("div");
+        p.classList.add("particle");
+
+        const angle = Math.random() * 2 * Math.PI;
+        const distance = Math.random() * (window.innerWidth / 5);
+
+        const x = Math.cos(angle) * distance;
+        const y = Math.sin(angle) * distance;
+
+        p.style.left = centerX + "px";
+        p.style.top = centerY + "px";
+        p.style.setProperty("--x", x + "px");
+        p.style.setProperty("--y", y + "px");
+
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 2000);
+    }
+}
+
+setInterval(createExplosion, 700);
+
+// LISTE DES EMOJIS
+const emojis = ["😊", "😂", "😍", "😉", "😘", "😎", "🤗", "😇", "🥰"];
+
+function createEmoji() {
+    const emoji = document.createElement("div");
+    emoji.classList.add("emoji");
+    emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+
+    const x = Math.random() * window.innerWidth;
+    const y = Math.random() * window.innerHeight;
+
+    emoji.style.left = x + "px";
+    emoji.style.top = y + "px";
+
+    document.body.appendChild(emoji);
+
+    setTimeout(() => {
+        emoji.remove();
+    }, 3000);
+}
+
+// Créer un emoji toutes les 500 ms
+setInterval(createEmoji, 500);
+</script>
+
+</body>
+</html>
